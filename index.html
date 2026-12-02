@@ -3,13 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light only">
 <meta name="theme-color" content="#0f3a34">
 <title>ರಂಜಿತ್ & ಮೋನಿಷ – ವಿವಾಹ ಆಹ್ವಾನ</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Serif+Kannada:wght@400;600;700&display=swap">
 <style>
-:root{--paper:#fbf5e4;--ink:#2b2a22;--green:#0f3a34;--green2:#0a2723;--gold:#b8892b;--goldl:#e8c46c;--kum:#b3262e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#17211e;--ink:#f1e8cf;--gold:#e0b657}}
-:root[data-theme="dark"]{--paper:#17211e;--ink:#f1e8cf;--gold:#e0b657}
+:root{color-scheme:light;--paper:#fbf5e4;--ink:#2b2a22;--green:#0f3a34;--green2:#0a2723;--gold:#b8892b;--goldl:#e8c46c;--kum:#b3262e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--paper);color:var(--ink);font-family:"Noto Serif Kannada","Cormorant Garamond",serif;text-align:center;line-height:1.95}
@@ -21,7 +20,6 @@ section{padding:54px 24px}
 h1,h2{margin:.2em 0 .4em;font-weight:700;color:var(--green);line-height:1.5}
 h1{font-size:1.9rem}h2{font-size:1.45rem}
 .dark-mode-fix{color:var(--ink)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) h2{color:var(--goldl)}}
 .sc{font-family:"Cormorant Garamond",serif;font-size:1.3rem;font-style:italic;color:var(--goldl);margin:2px 0}
 .line{width:90px;height:1px;background:var(--gold);margin:20px auto;position:relative}
 .line:after{content:"❦";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--paper);color:var(--gold);padding:0 8px;font-size:1rem}
@@ -30,7 +28,6 @@ h1{font-size:1.9rem}h2{font-size:1.45rem}
 .gold{color:var(--kum);font-weight:700}
 .dark .gold{color:var(--goldl)}
 .btn{display:inline-block;margin-top:12px;padding:12px 26px;border-radius:40px;background:var(--green);color:#f6ecd0;font-weight:600;text-decoration:none;font-size:.9rem;letter-spacing:.06em}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn{background:var(--gold);color:#17211e}}
 #cd{display:flex;gap:10px;justify-content:center;margin-top:16px}
 #cd div{border:1px solid var(--goldl);border-radius:12px;padding:12px 4px;min-width:68px;background:rgba(255,255,255,.05)}
 #cd b{display:block;font-family:"Cormorant Garamond",serif;font-size:2rem;color:var(--goldl);line-height:1.1}
@@ -128,20 +125,47 @@ function step(){if(auto&&Date.now()>pausedUntil){acc+=.45;if(acc>=1){window.scro
 ['touchstart','wheel','mousedown','keydown'].forEach(function(ev){window.addEventListener(ev,function(){pausedUntil=Date.now()+5000},{passive:true})});
 requestAnimationFrame(step);
 
-var ac,master,playing=false,idx=0,muted=false,SA=146.83,semis=[0,1,4,5,7,8,11,12,13,16,17,19];
+var ac,master,echoIn,noise,playing=false,idx=0,muted=false,SA=293.66;
+/* Raga Mohanam (S R G P D) over two octaves, played as a slow bansuri-style flute */
+var semis=[-5,-3,0,2,4,7,9,12,14,16,19],prev=null;
 var f=function(i){return SA*Math.pow(2,semis[i]/12)};
-var tune=[[7,2],[8,1],[7,1],[5,2],[4,1],[1,1],[4,2],[0,2],[1,1],[4,1],[5,1],[7,1],[8,2],[7,1],[5,1],[4,2],[1,1],[0,1],[4,2],[5,2],[7,1],[8,1],[9,1],[8,1],[7,2],[5,1],[4,1],[5,2],[4,1],[1,1],[0,4]];
-function pluck(fr,t,len){var o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();o.type='triangle';o2.type='sine';o.frequency.value=fr;o2.frequency.value=fr*2;
- g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.35,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+len);
- o.connect(g);o2.connect(g);g.connect(master);o.start(t);o2.start(t);o.stop(t+len+.05);o2.stop(t+len+.05)}
-function drone(){[SA/2,SA*.75,SA,SA].forEach(function(fr,i){var o=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();
- o.type='sawtooth';o.frequency.value=fr*(i==3?1.003:1);fl.type='lowpass';fl.frequency.value=500;g.gain.value=.05;o.connect(fl);fl.connect(g);g.connect(master);o.start()})}
+var tune=[[2,2],[4,2],[5,3],[4,1],[3,2],[2,4],
+ [4,2],[5,2],[6,3],[5,1],[4,2],[3,2],[2,4],
+ [5,2],[6,2],[7,3],[6,1],[5,2],[4,2],[3,1],[2,1],[1,3],
+ [2,2],[3,1],[4,1],[5,2],[4,2],[3,2],[2,5],[-1,2]];
+function flute(fr,t,len){
+ var o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain(),lfo=ac.createOscillator(),lg=ac.createGain();
+ o.type='sine';o2.type='triangle';
+ var from=prev&&Math.abs(Math.log(prev/fr))<.6?prev:fr;
+ o.frequency.setValueAtTime(from,t);o.frequency.exponentialRampToValueAtTime(fr,t+.14);
+ o2.frequency.setValueAtTime(from*2,t);o2.frequency.exponentialRampToValueAtTime(fr*2,t+.14);
+ lfo.frequency.value=5.2;lg.gain.setValueAtTime(0,t);lg.gain.linearRampToValueAtTime(fr*.012,t+.6);
+ lfo.connect(lg);lg.connect(o.frequency);lg.connect(o2.frequency);
+ var h=ac.createGain();h.gain.value=.12;o2.connect(h);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.42,t+.12);g.gain.setValueAtTime(.4,t+len-.1);g.gain.linearRampToValueAtTime(0,t+len+.25);
+ o.connect(g);h.connect(g);
+ var ns=ac.createBufferSource();ns.buffer=noise;ns.loop=true;
+ var bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=fr*2.5;bp.Q.value=2;
+ var ng=ac.createGain();ng.gain.setValueAtTime(0,t);ng.gain.linearRampToValueAtTime(.09,t+.05);ng.gain.linearRampToValueAtTime(.025,t+.3);ng.gain.linearRampToValueAtTime(0,t+len+.2);
+ ns.connect(bp);bp.connect(ng);ng.connect(g);
+ g.connect(master);g.connect(echoIn);
+ [o,o2,lfo,ns].forEach(function(n){n.start(t);n.stop(t+len+.35)});
+ prev=fr;
+}
+function drone(){[SA/2,SA*.75,SA/2*1.002].forEach(function(fr){var o=ac.createOscillator(),g=ac.createGain(),fl=ac.createBiquadFilter();
+ o.type='sawtooth';o.frequency.value=fr;fl.type='lowpass';fl.frequency.value=380;g.gain.value=.035;o.connect(fl);fl.connect(g);g.connect(master)})}
 function next(){if(!playing)return;if(ac.state!=='running'){setTimeout(next,300);return}
- var n=tune[idx%tune.length],b=.42,t=ac.currentTime+.05;pluck(f(n[0]),t,n[1]*b*2.2);pluck(f(n[0])/2,t,n[1]*b*2.2);idx++;setTimeout(next,n[1]*b*1000)}
-function startMusic(){try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.5;master.connect(ac.destination);drone();playing=true;next();
+ var n=tune[idx%tune.length],b=.85,t=ac.currentTime+.05;
+ if(n[0]>=0)flute(f(n[0]),t,n[1]*b*.96);else prev=null;
+ idx++;setTimeout(next,n[1]*b*1000)}
+function startMusic(){try{ac=new(window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=.65;master.connect(ac.destination);
+ var d=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter(),wet=ac.createGain();d.delayTime.value=.42;fb.gain.value=.38;lp.type='lowpass';lp.frequency.value=2200;wet.gain.value=.35;
+ echoIn=ac.createGain();echoIn.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(wet);wet.connect(master);
+ noise=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);var nd=noise.getChannelData(0);for(var i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ drone();playing=true;next();
  var go=function(){if(ac.state!=='running')ac.resume()};['click','touchend','keydown'].forEach(function(e){window.addEventListener(e,go,{passive:true})});
  setInterval(function(){$('tap').style.display=ac.state==='running'?'none':'block'},500)}catch(e){}}
-$('mute').onclick=function(){if(!ac)return;muted=!muted;master.gain.value=muted?0:.5;$('mute').textContent=muted?'🔇':'🔊'};
+$('mute').onclick=function(){if(!ac)return;muted=!muted;master.gain.value=muted?0:.65;$('mute').textContent=muted?'🔇':'🔊'};
 
 startMusic();
 setTimeout(function(){auto=true},3000);
